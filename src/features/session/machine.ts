@@ -39,8 +39,26 @@ export type RunAction =
   | { type: 'swap'; now: number }
   | { type: 'stop'; now: number };
 
-export function startRun(sessionId: string, runId: string, now: number): SessionRun {
-  if (!getSession(sessionId)) throw new Error(`Unknown session: ${sessionId}`);
+export interface StartOptions {
+  /** Start every club exercise on its no-equipment alternative. Still swappable back. */
+  preferNoEquipment?: boolean;
+}
+
+export function startRun(
+  sessionId: string,
+  runId: string,
+  now: number,
+  options: StartOptions = {},
+): SessionRun {
+  const session = getSession(sessionId);
+  if (!session) throw new Error(`Unknown session: ${sessionId}`);
+  const swaps: Record<number, string> = {};
+  if (options.preferNoEquipment) {
+    session.exerciseIds.forEach((id, slot) => {
+      const alternative = getExercise(id).alternativeId;
+      if (alternative) swaps[slot] = alternative;
+    });
+  }
   return {
     runId,
     sessionId,
@@ -50,7 +68,7 @@ export function startRun(sessionId: string, runId: string, now: number): Session
     accumulatedMs: 0,
     activeSince: now,
     slot: 0,
-    swaps: {},
+    swaps,
     sets: [],
   };
 }

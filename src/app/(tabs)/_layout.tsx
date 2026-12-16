@@ -2,15 +2,17 @@ import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 
 import { useAppState } from '@/features/app-state';
+import { useMemberRedirect } from '@/features/onboarding/gate';
 import { useTheme } from '@/hooks/use-theme';
 import { Loading } from '@/ui/loading';
 
 /** Only tabs that do something are shown: Today and Train. */
 export default function TabsLayout() {
-  const { ready, member } = useAppState();
+  const { ready } = useAppState();
+  const redirect = useMemberRedirect();
   const theme = useTheme();
   if (!ready) return <Loading />;
-  if (!member) return <Redirect href="/join" />;
+  if (redirect) return <Redirect href={redirect} />;
 
   return (
     <Tabs

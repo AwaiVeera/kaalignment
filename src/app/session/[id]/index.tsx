@@ -5,7 +5,14 @@ import { StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useAppState } from '@/features/app-state';
-import { getExercise, getSession, sessionNeedsEquipment } from '@/features/content/fixtures';
+import { useMemberRedirect } from '@/features/onboarding/gate';
+import {
+  exerciseIdsFor,
+  getExercise,
+  getSession,
+  positionLabel,
+  sessionNeedsEquipment,
+} from '@/features/content/fixtures';
 import { isFinished } from '@/features/session/machine';
 import { PrimaryButton, SecondaryButton } from '@/ui/buttons';
 import { Loading } from '@/ui/loading';
@@ -14,12 +21,13 @@ import { Card, Eyebrow, Heading, Screen, StateBanner } from '@/ui/screen';
 /** T03 · Session preparation */
 export default function SessionPrep() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { ready, member, data, beginSession } = useAppState();
+  const { ready, data, beginSession } = useAppState();
+  const memberRedirect = useMemberRedirect();
   const router = useRouter();
   const [showAlternatives, setShowAlternatives] = useState(false);
 
   if (!ready) return <Loading />;
-  if (!member) return <Redirect href="/join" />;
+  if (memberRedirect) return <Redirect href={memberRedirect} />;
 
   const session = getSession(id);
   if (!session) {
@@ -37,7 +45,8 @@ export default function SessionPrep() {
   const sameRunActive = run && run.sessionId === session.id && !isFinished(run);
   const sameRunFinished = run && run.sessionId === session.id && isFinished(run);
   const needsEquipment = sessionNeedsEquipment(session);
-  const exercises = session.exerciseIds.map(getExercise);
+  const noClub = data.setup.hasMudgar === false;
+  const exercises = exerciseIdsFor(session, noClub).map(getExercise);
 
   function start() {
     beginSession(session!.id);
@@ -48,7 +57,9 @@ export default function SessionPrep() {
     <Screen>
       <Eyebrow>Get ready</Eyebrow>
       <Heading>{session.title}</Heading>
-      <ThemedText themeColor="textSecondary">About {session.minutes} minutes</ThemedText>
+      <ThemedText themeColor="textSecondary">
+        {positionLabel(session.id)} · About {session.minutes} minutes
+      </ThemedText>
 
       <Card>
         <ThemedText type="smallBold" themeColor="brass">
@@ -59,9 +70,11 @@ export default function SessionPrep() {
           Equipment
         </ThemedText>
         <ThemedText>
-          {needsEquipment
-            ? 'One mudgar (club). No club? Every club exercise has a no-equipment option you can switch to during the session.'
-            : 'None.'}
+          {!needsEquipment
+            ? 'None.'
+            : noClub
+              ? 'None needed. You chose to train without a club, so club exercises start on their no-equipment version. You can switch any of them to the club during the session.'
+              : 'One mudgar (club). No club? Every club exercise has a no-equipment option you can switch to during the session.'}
         </ThemedText>
         <ThemedText type="smallBold" themeColor="brass" style={styles.gap}>
           Captions
@@ -82,7 +95,9 @@ export default function SessionPrep() {
               <ThemedText type="small" themeColor="textSecondary">
                 {exercise.alternativeId
                   ? `No-equipment option: ${getExercise(exercise.alternativeId).name}. ${getExercise(exercise.alternativeId).cue}`
-                  : 'Needs no equipment.'}
+                  : session.exerciseIds[index] !== exercise.id
+                    ? `Club version: ${getExercise(session.exerciseIds[index]).name}.`
+                    : 'Needs no equipment.'}
               </ThemedText>
             )}
           </View>
@@ -109,7 +124,7 @@ export default function SessionPrep() {
       )}
       <SecondaryButton
         label={showAlternatives ? 'Hide alternatives' : 'See alternatives'}
-        accessibilityState={{ expanded: showAlternatives }}
+        aria-expanded={showAlternatives}
         onPress={() => setShowAlternatives((value) => !value)}
       />
       <SecondaryButton label="Back" onPress={() => (router.canGoBack() ? router.back() : router.dismissTo('/today'))} />

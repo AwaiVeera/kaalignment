@@ -18,6 +18,8 @@ Product owner: Awai Veera. This is a NEW, standalone app. It is unrelated to the
 - Routes: `src/app/` (screen IDs from the master prompt are noted at the top of each file).
 - Logic with no React in it: `src/features/` (content fixtures, invite, session machine, sync, storage).
 - Shared UI: `src/ui/`, tokens in `src/constants/theme.ts`.
+- Programme content: `src/features/content/fixtures.ts`. After changing it run `npm run curriculum` to regenerate `docs/CURRICULUM_DRAFT.md`.
+- Use `aria-*` props (not `accessibilityState`) so states reach the web build.
 - Tests: `tests/` (`npm test`); browser walkthrough in `tests/e2e/` (manual).
 - Decisions that differ from the master prompt: `docs/DECISIONS.md`.
 - Before calling work done: `npm run typecheck && npm run lint && npm test`.

@@ -4,6 +4,8 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { emptySetup, type SetupAnswers } from '@/features/onboarding/setup';
+
 import type { SessionRun } from './machine';
 import type { Completion } from './sync';
 
@@ -27,9 +29,15 @@ export interface MemberData {
   run: SessionRun | null;
   completions: Completion[];
   checkIn: CheckIn | null;
+  setup: SetupAnswers;
 }
 
-export const emptyMemberData: MemberData = { run: null, completions: [], checkIn: null };
+export const emptyMemberData: MemberData = {
+  run: null,
+  completions: [],
+  checkIn: null,
+  setup: emptySetup,
+};
 
 function dataKey(memberId: string) {
   return `kaal:${VERSION}:data:${memberId}`;

@@ -16,7 +16,8 @@ export function PrimaryButton({ label, busy, disabled, ...rest }: ButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!inactive, busy: !!busy }}
+      aria-disabled={!!inactive}
+      aria-busy={!!busy}
       disabled={inactive}
       style={({ pressed }) => [
         styles.base,
@@ -37,7 +38,8 @@ export function SecondaryButton({ label, busy, disabled, tone = 'default', ...re
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!inactive, busy: !!busy }}
+      aria-disabled={!!inactive}
+      aria-busy={!!busy}
       disabled={inactive}
       style={({ pressed }) => [
         styles.base,

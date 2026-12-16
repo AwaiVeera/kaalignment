@@ -28,14 +28,14 @@ export default function Join() {
   const [waitlistNote, setWaitlistNote] = useState(false);
 
   if (!ready) return <Loading />;
-  if (member) return <Redirect href="/today" />;
+  if (member) return <Redirect href="/" />;
 
   async function claim() {
     setBusy(true);
     setProblem(null);
     const result = await claimInvite(code);
     setBusy(false);
-    if (result.status === 'valid') router.replace('/today');
+    if (result.status === 'valid') router.replace('/');
     else setProblem(MESSAGES[result.status]);
   }
 

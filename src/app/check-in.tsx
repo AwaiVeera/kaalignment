@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useAppState } from '@/features/app-state';
+import { useMemberRedirect } from '@/features/onboarding/gate';
 import type { CheckInAnswer } from '@/features/session/store';
 import { useTheme } from '@/hooks/use-theme';
 import { PrimaryButton, SecondaryButton } from '@/ui/buttons';
@@ -20,13 +21,14 @@ const OPTIONS: { value: Exclude<CheckInAnswer, 'skipped'>; label: string }[] = [
 
 /** D02 · Daily check-in. Manual only; never required. */
 export default function CheckIn() {
-  const { ready, member, recordCheckIn } = useAppState();
+  const { ready, recordCheckIn } = useAppState();
+  const memberRedirect = useMemberRedirect();
   const router = useRouter();
   const theme = useTheme();
   const [choice, setChoice] = useState<CheckInAnswer | null>(null);
 
   if (!ready) return <Loading />;
-  if (!member) return <Redirect href="/join" />;
+  if (memberRedirect) return <Redirect href={memberRedirect} />;
 
   function finish(answer: CheckInAnswer) {
     recordCheckIn(answer);
@@ -48,7 +50,7 @@ export default function CheckIn() {
             <Pressable
               key={option.value}
               accessibilityRole="radio"
-              accessibilityState={{ selected, checked: selected }}
+              aria-checked={selected}
               onPress={() => setChoice(option.value)}
               style={({ pressed }) => [
                 styles.option,

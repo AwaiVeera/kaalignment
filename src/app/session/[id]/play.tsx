@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useAppState } from '@/features/app-state';
+import { useMemberRedirect } from '@/features/onboarding/gate';
 import { getExercise, getSession } from '@/features/content/fixtures';
 import {
   currentExercise,
@@ -22,7 +23,8 @@ import { Card, Eyebrow, Heading, Screen, StateBanner } from '@/ui/screen';
 /** T04 · Workout player and timer */
 export default function Play() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { ready, member, data, dispatchRun, simulateOffline } = useAppState();
+  const { ready, data, dispatchRun, simulateOffline } = useAppState();
+  const memberRedirect = useMemberRedirect();
   const router = useRouter();
   const [now, setNow] = useState(() => Date.now());
   const [confirmStop, setConfirmStop] = useState(false);
@@ -37,7 +39,7 @@ export default function Play() {
   }, [ticking]);
 
   if (!ready) return <Loading />;
-  if (!member) return <Redirect href="/join" />;
+  if (memberRedirect) return <Redirect href={memberRedirect} />;
   const session = getSession(id);
   if (!session || !run || run.sessionId !== session.id) return <Redirect href={`/session/${id}`} />;
   if (isFinished(run)) return <Redirect href={`/session/${session.id}/done`} />;
@@ -102,7 +104,7 @@ export default function Play() {
         {swapTo && (
           <View style={styles.control}>
             <SecondaryButton
-              label={getExercise(swapTo).equipment === 'none' ? 'Swap to no-equipment' : 'Swap back to mudgar'}
+              label={getExercise(swapTo).equipment === 'none' ? 'Swap to no-equipment' : 'Swap to mudgar version'}
               accessibilityHint={`Changes this exercise to ${getExercise(swapTo).name}`}
               onPress={() => {
                 setAcknowledgement(`Swapped to ${getExercise(swapTo).name}.`);

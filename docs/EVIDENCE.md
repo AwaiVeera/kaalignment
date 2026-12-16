@@ -45,3 +45,18 @@ Status labels below are the master prompt's. Everything here ran in a Linux clou
 | VoiceOver, TalkBack, Dynamic Type, Reduce Motion (QA/P03, P06, P07) | Roles, labels and live regions are set in code; none tested with a screen reader | blocked/unverified | — |
 | Touch latency and cold start targets (QA/P08, P09) | Not measured | blocked/unverified | — |
 | Firebase rules, emulator, two-user isolation on a server (N009, QA/G01) | Not started | blocked/unverified | — |
+
+## Draft curriculum and setup screens, 2026-12-16
+
+| Screen / case | What was shown | Status | Evidence |
+|---|---|---|---|
+| Curriculum (N012) | A 4-week, 12-session draft written by Claude for Awai to correct | proposed — **not** coach-approved | `docs/CURRICULUM_DRAFT.md` |
+| Curriculum document matches the app | The document is generated from the app content and a test fails if they differ | fixture-tested | `tests/curriculum-doc.test.ts` |
+| E04 welcome, E05 goals, E06 equipment, E07 eligibility | Steps in order; beginner preselected; cannot skip ahead; resumes after reload | fixture-tested (unit + web) | `tests/setup.test.ts`, web walkthrough |
+| E07 under 18 | Told the pilot is adults only; cannot reach Today; can correct a wrong answer | fixture-tested (unit + web) | same |
+| E07 pilot notice wording | Draft text written by Claude, labelled "not yet reviewed" in the app | proposed — needs Awai and a privacy reviewer | `src/features/onboarding/setup.ts` |
+| E03 sign-in | Not built: needs a decision on the sign-in provider | blocked/unverified | — |
+| No-club member | Club exercises start on the no-equipment version; can switch to the club | fixture-tested (unit + web) | `tests/machine.test.ts`, web walkthrough |
+| Selected / disabled / expanded states exposed to assistive tech on web | Found missing in the web build, fixed by using `aria-*` props; radio state now reported | fixture-tested (web, automated query only) | web walkthrough; **not** tested with a screen reader |
+| Unit tests | 61 passed, 0 failed | fixture-tested | `npm test` |
+| Web walkthrough | 66 of 66 checks passed in headless Chromium, 390×844 | fixture-tested (web) | `tests/e2e/`, `docs/evidence/` |

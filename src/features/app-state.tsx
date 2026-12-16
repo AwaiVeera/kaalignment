@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import { redeemInvite, type InviteResult } from '@/features/invite/redeem';
+import type { SetupAnswers } from '@/features/onboarding/setup';
 import { isFinished, reduceRun, startRun, type RunAction } from '@/features/session/machine';
 import {
   clearMember,
@@ -45,6 +46,7 @@ interface AppState {
   discardRun: () => void;
   saveRecap: () => Promise<void>;
   recordCheckIn: (answer: CheckInAnswer) => void;
+  saveSetup: (patch: Partial<SetupAnswers>) => void;
 }
 
 const Context = createContext<AppState | null>(null);
@@ -121,7 +123,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         }
         const now = Date.now();
         const runId = `run-${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-        return { ...current, run: startRun(sessionId, runId, now) };
+        return {
+          ...current,
+          run: startRun(sessionId, runId, now, { preferNoEquipment: current.setup.hasMudgar === false }),
+        };
       });
     },
     [update],
@@ -166,6 +171,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     [update],
   );
 
+  const saveSetup = useCallback(
+    (patch: Partial<SetupAnswers>) => {
+      update((current) => ({ ...current, setup: { ...current.setup, ...patch } }));
+    },
+    [update],
+  );
+
   const value = useMemo<AppState>(
     () => ({
       ready,
@@ -180,6 +192,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       discardRun,
       saveRecap,
       recordCheckIn,
+      saveSetup,
     }),
     [
       ready,
@@ -194,6 +207,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       discardRun,
       saveRecap,
       recordCheckIn,
+      saveSetup,
     ],
   );
 

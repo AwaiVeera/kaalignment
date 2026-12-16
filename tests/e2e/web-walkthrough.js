@@ -32,8 +32,39 @@ const check = (name, ok, extra='') => { results.push({name, ok}); console.log(`$
   check('waitlist labelled unavailable', await has('waitlist is not available'));
 
   await input.fill(' kaal-demo-1 '); await btn('Claim my spot').click();
-  check('valid invite reaches Today', await has('Hello, Pilot Member A'));
-  check('Today shows next session and why', await has('Session 1 · Arrive and breathe') && await has('Why this one'));
+  // Setup E04–E07
+  check('valid invite opens Welcome (E04)', await has('Welcome, Pilot Member A'));
+  await page.goto(B + '/today');
+  check('Today is blocked until setup is done', await has('Step 1 of 4'));
+  await btn('Learn what we collect').click();
+  check('data notice expands', await has('kept on this phone only'));
+  await btn('Set my goal').click();
+  check('goals step (E05)', await has('What brings you here?'));
+  check('Continue disabled until a goal is chosen', await btn('Continue').isDisabled());
+  check('beginner is preselected', await page.getByRole('radio', { name: 'New to this' }).isChecked());
+  await page.getByRole('radio', { name: 'Build a regular practice' }).click();
+  await shot('13-setup-goals');
+  await btn('Continue').click();
+  check('equipment step (E06)', await has('Your club and your time'));
+  await page.goto(B + '/');
+  check('reload mid-setup resumes at equipment', await has('Your club and your time'));
+  await page.goto(B + '/setup/access');
+  check('later step cannot be opened early', await has('Your club and your time'));
+  await btn('Build my plan').click();
+  check('access step (E07) shows draft notice', await has('Before you start') && await has('draft wording, not yet reviewed'));
+  check('Continue disabled until age chosen', await btn('Continue to my plan').isDisabled());
+  await page.getByRole('radio', { name: 'I am under 18' }).click();
+  await btn('Continue').click();
+  check('under 18 is told the pilot is adults only', await has('This pilot is for adults only'));
+  await shot('14-setup-ineligible');
+  await page.goto(B + '/today');
+  check('under 18 cannot reach Today', await has('This pilot is for adults only'));
+  await btn('I chose the wrong answer').click();
+  await page.getByRole('radio', { name: 'I am 18 or over' }).click();
+  await shot('15-setup-access');
+  await btn('Continue to my plan').click();
+  check('setup complete reaches Today', await has('Hello, Pilot Member A'));
+  check('Today shows next session and why', await has('Arrive and breathe') && await has('Week 1, session 1 of 3') && await has('It is the first session'));
   await shot('02-today');
 
   await btn('Check in').click();
@@ -100,7 +131,7 @@ const check = (name, ok, extra='') => { results.push({name, ok}); console.log(`$
   await shot('08-recap-retry');
   await btn('Back to Today').click();
   check('Today shows sync pending', await has('has not synced yet'));
-  check('completed session advanced plan while unsynced', await has('Session 2 · First hold'));
+  check('completed session advanced plan while unsynced', await has('Wrists and hips') && await has('You finished week 1, session 1 of 3'));
   await page.reload();
   check('sync-pending state survives reload', await has('has not synced yet'));
   // after reload simulated-offline switch resets to online
@@ -108,11 +139,14 @@ const check = (name, ok, extra='') => { results.push({name, ok}); console.log(`$
   await page.waitForTimeout(500);
   check('retry clears pending banner', !(await page.getByText('has not synced yet').isVisible().catch(()=>false)));
 
-  // Session 2: swap + stop early
-  await btn('Start today’s session').click();
+  // Week 2 club session from Train: swap + stop early
+  await page.getByRole('tab', { name: 'Train' }).click();
+  check('Train groups by week with draft status', await has('Mudgar Foundations') && await has('Week 4') && await has('awaiting Awai’s review'));
+  await shot('11-train');
+  await btn('Open session: week 2, First hold').click();
+  check('prep shows club needed with alternative', await has('One mudgar (club)'));
   await btn('Start workout').click();
-  await btn('Mark set complete').click(); await page.waitForTimeout(150);
-  await btn('Mark set complete').click(); await page.waitForTimeout(150);
+  for (let i = 0; i < 4; i++) { await btn('Mark set complete').click(); await page.waitForTimeout(150); }
   check('reaches mudgar exercise', await has('Mudgar front hold'));
   await btn('Swap to no-equipment').click();
   check('swap shows no-equipment alternative', await has('Palm press hold'));
@@ -127,19 +161,17 @@ const check = (name, ok, extra='') => { results.push({name, ok}); console.log(`$
   await btn('Stop and see recap').click();
   check('stopped session recap is partial', await has('Session stopped early'));
   const stat2 = await page.getByText(/\d+ of \d+ sets/).filter({ visible: true }).first().textContent();
-  check('partial recap credits 3 of 7', stat2 === '3 of 7 sets', `(${stat2})`);
+  check('partial recap credits 5 of 7', stat2 === '5 of 7 sets', `(${stat2})`);
   await shot('10-recap-partial');
   await btn('Save session').click();
   check('online save reports synced', await has('Saved and synced.'));
   await page.reload();
   check('recap survives reload', await has('Saved and synced.'));
   await btn('Back to Today').click();
-  check('partial session stays next', await has('Session 2 · First hold'));
+  check('plan still shows the next unfinished session', await has('Wrists and hips'));
 
-  // Train tab
-  await page.getByRole('tab', { name: 'Train' }).click().catch(async () => { await page.getByText('Train', { exact: true }).last().click(); });
-  check('Train lists programme with statuses', await has('Foundations (placeholder)') && await has('Completed') && await has('Later'));
-  await shot('11-train');
+  await page.getByRole('tab', { name: 'Train' }).click();
+  check('Train shows statuses', await has('Session 1 · Completed') && await has('Session 2 · Next') && await has('Session 3 · Later'));
 
   // unknown session
   await page.goto(B + '/session/constructor');
@@ -158,7 +190,26 @@ const check = (name, ok, extra='') => { results.push({name, ok}); console.log(`$
   check('sign out removed stored member data', keys.length === 0, `(${JSON.stringify(keys)})`);
   // second member sees nothing of first
   await page.getByLabel('Invite code').fill('KAAL-DEMO-2'); await btn('Claim my spot').click();
-  check('different member starts fresh at Session 1', await has('Hello, Pilot Member B') && await has('Session 1 · Arrive and breathe'));
+  check('different member starts fresh at setup', await has('Welcome, Pilot Member B'));
+  await btn('Set my goal').click();
+  await page.getByRole('radio', { name: 'Learn the basics of mudgar' }).click();
+  await btn('Continue').click();
+  await btn('Train without equipment').click();
+  await page.getByRole('radio', { name: 'I am 18 or over' }).click();
+  await btn('Continue to my plan').click();
+  check('second member sees none of the first member’s history', await has('Hello, Pilot Member B') && await has('It is the first session'));
+  await page.getByRole('tab', { name: 'Train' }).click();
+  check('no-club member sees no-equipment versions', await has('No-equipment version'));
+  await btn('Open session: week 2, First hold').click();
+  check('prep explains no club is needed', await has('None needed. You chose to train without a club'));
+  await btn('Start workout').click();
+  for (let i = 0; i < 4; i++) { await btn('Mark set complete').click(); await page.waitForTimeout(150); }
+  check('club exercise starts on its no-equipment version', await has('Palm press hold'));
+  check('member can still switch to the club', await btn('Swap to mudgar version').isVisible());
+  await shot('16-no-club-player');
+  await btn('Sign out and clear this phone').isVisible().catch(() => false);
+  await page.goto(B + '/today');
+  await btn('I do not agree — sign out').isVisible().catch(() => false);
 
   check('no console/page errors', errors.length === 0, errors.slice(0,5).join(' | '));
   const failed = results.filter(r => !r.ok).length;

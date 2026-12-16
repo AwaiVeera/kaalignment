@@ -4,7 +4,8 @@ import { StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { useAppState } from '@/features/app-state';
-import { getSession, nextSessionId } from '@/features/content/fixtures';
+import { useMemberRedirect } from '@/features/onboarding/gate';
+import { getSession, nextSessionId, positionLabel } from '@/features/content/fixtures';
 import { formatClock, isFinished } from '@/features/session/machine';
 import { completedSessionIds, completionFromRun, type Completion } from '@/features/session/sync';
 import { PrimaryButton, SecondaryButton } from '@/ui/buttons';
@@ -14,13 +15,14 @@ import { Card, Eyebrow, Heading, Screen, StateBanner } from '@/ui/screen';
 /** T05 · Workout recap */
 export default function Done() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { ready, member, data, saveRecap, simulateOffline } = useAppState();
+  const { ready, data, saveRecap, simulateOffline } = useAppState();
+  const memberRedirect = useMemberRedirect();
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [reportNote, setReportNote] = useState(false);
 
   if (!ready) return <Loading />;
-  if (!member) return <Redirect href="/join" />;
+  if (memberRedirect) return <Redirect href={memberRedirect} />;
   const session = getSession(id);
   if (!session) return <Redirect href="/today" />;
 
@@ -50,7 +52,9 @@ export default function Done() {
     <Screen>
       <Eyebrow>Recap</Eyebrow>
       <Heading>{completed ? 'Session complete' : 'Session stopped early'}</Heading>
-      <ThemedText themeColor="textSecondary">{session.title}</ThemedText>
+      <ThemedText themeColor="textSecondary">
+        {positionLabel(session.id)} · {session.title}
+      </ThemedText>
 
       <Card>
         <ThemedText style={styles.stat}>
@@ -73,7 +77,7 @@ export default function Done() {
         <ThemedText>
           {upcoming
             ? completed
-              ? `Next time: ${upcoming.title}.`
+              ? `Next time: ${positionLabel(upcoming.id)}, ${upcoming.title}.`
               : `When you are ready, start ${upcoming.title} again from Today.`
             : 'You have completed every session in this programme.'}
         </ThemedText>

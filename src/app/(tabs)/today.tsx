@@ -5,7 +5,14 @@ import { StyleSheet, Switch, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useAppState } from '@/features/app-state';
-import { getSession, nextSessionId, sessionNeedsEquipment } from '@/features/content/fixtures';
+import {
+  CONTENT_STATUS,
+  getSession,
+  nextSessionId,
+  positionLabel,
+  sessionNeedsEquipment,
+  whyNext,
+} from '@/features/content/fixtures';
 import { isFinished } from '@/features/session/machine';
 import { localDay } from '@/features/session/store';
 import { completedSessionIds, hasUnsynced } from '@/features/session/sync';
@@ -32,7 +39,9 @@ export default function Today() {
   const run = data.run;
   const inProgress = run && !isFinished(run) ? run : null;
   const unsavedFinished = run && isFinished(run) ? run : null;
-  const nextId = nextSessionId(completedSessionIds(data.completions));
+  const doneIds = completedSessionIds(data.completions);
+  const nextId = nextSessionId(doneIds);
+  const noClub = data.setup.hasMudgar === false;
   const next = nextId ? getSession(nextId) : undefined;
   const todaysCheckIn = data.checkIn?.day === today ? data.checkIn : null;
   const pendingSync = hasUnsynced(data.completions);
@@ -88,13 +97,13 @@ export default function Today() {
       ) : next ? (
         <Card>
           <ThemedText type="smallBold" themeColor="brass">
-            Next session
+            Next session · {positionLabel(next.id)}
           </ThemedText>
           <ThemedText style={styles.cardTitle}>{next.title}</ThemedText>
           <ThemedText themeColor="textSecondary">
-            About {next.minutes} minutes · {sessionNeedsEquipment(next) ? 'Mudgar, or no-equipment option' : 'No equipment'}
+            About {next.minutes} minutes · {!sessionNeedsEquipment(next) ? 'No equipment' : noClub ? 'No-equipment version' : 'Mudgar, or no-equipment option'}
           </ThemedText>
-          <ThemedText>Why this one: {next.why}</ThemedText>
+          <ThemedText>Why this one: {whyNext(next.id, doneIds)}</ThemedText>
           <PrimaryButton label="Start today’s session" onPress={() => router.push(`/session/${next.id}`)} />
         </Card>
       ) : (
@@ -119,7 +128,7 @@ export default function Today() {
 
       <View style={[styles.footer, { borderTopColor: theme.backgroundSelected }]}>
         <ThemedText type="small" themeColor="textSecondary">
-          Test build. Members and sessions are made up; the sessions are placeholders, not coach-approved content.
+          Test build with made-up members. Programme status: {CONTENT_STATUS}.
         </ThemedText>
         <View style={styles.switchRow}>
           <ThemedText type="small" nativeID="offline-label" style={styles.switchLabel}>

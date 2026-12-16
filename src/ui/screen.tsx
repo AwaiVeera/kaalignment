@@ -46,7 +46,7 @@ export function StateBanner({ tone = 'info', children }: { tone?: BannerTone; ch
   return (
     <View
       accessibilityRole="alert"
-      accessibilityLiveRegion="polite"
+      aria-live="polite"
       style={[
         styles.banner,
         {

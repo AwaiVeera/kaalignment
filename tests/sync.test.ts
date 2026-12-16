@@ -11,7 +11,7 @@ import {
 } from '@/features/session/sync';
 
 function finishedRun(): SessionRun {
-  let run = startRun('s1-arrive', 'run-1', 0);
+  let run = startRun('w1-s1', 'run-1', 0);
   while (run.phase === 'active') {
     run = reduceRun(run, { type: 'logSet', key: nextSetKey(run), now: 1_000 });
   }
@@ -27,7 +27,7 @@ describe('completion sync', () => {
   });
 
   test('a stopped run is partial and does not count as completed', () => {
-    let run = startRun('s1-arrive', 'run-2', 0);
+    let run = startRun('w1-s1', 'run-2', 0);
     run = reduceRun(run, { type: 'logSet', key: nextSetKey(run), now: 1 });
     run = reduceRun(run, { type: 'stop', now: 2 });
     const record = completionFromRun(run);
@@ -36,7 +36,7 @@ describe('completion sync', () => {
   });
 
   test('a run that has not ended cannot be recorded', () => {
-    expect(() => completionFromRun(startRun('s1-arrive', 'run-3', 0))).toThrow();
+    expect(() => completionFromRun(startRun('w1-s1', 'run-3', 0))).toThrow();
   });
 
   test('saving the same run twice keeps one local record', () => {
