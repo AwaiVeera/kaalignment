@@ -15,3 +15,7 @@
 | 11 | Tool choices are "the most advanced / trending for November 2026" | ASSUMED | Only item 6 supports this, and only for Expo's stable channel | 2026-12-16 |
 | 12 | This repository (`kaalignment`) is public; default branch is `NavaFit` | VERIFIED | `gh api repos/AwaiVeera/kaalignment` | 2026-12-16 |
 | 13 | Emulator config in `firebase.json` | NOT RUN | Firebase CLI not installed; config untested | 2026-12-16 |
+| 14 | Expo SDK 58 default template installed with exact pins (expo 58.1.3, react-native 0.88.2, typescript 6.0.3, eslint 9.39.5); `npm ci` from the lockfile succeeds | VERIFIED | `npm ci` | 2026-12-16 |
+| 15 | Typecheck, lint and a web export pass on the unmodified template | VERIFIED | `npm run typecheck`, `npm run lint`, `expo export --platform web` | 2026-12-16 |
+| 16 | `expo-doctor`: 18 of 20 checks pass; the 2 failures are checks that need Expo's online API, which this container cannot reach | NOT RUN (2 checks) | `npx expo-doctor` | 2026-12-16 |
+| 17 | App runs on iOS simulator, Android emulator or a physical device | NOT RUN | No Mac or device attached to this session | 2026-12-16 |

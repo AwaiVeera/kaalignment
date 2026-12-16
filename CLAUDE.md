@@ -14,10 +14,10 @@ Product owner: Awai Veera. This is a NEW, standalone app. It is unrelated to the
 9. Firebase work runs against the emulator with project ID `demo-kaalignment` until real project IDs and IAM are resolved.
 10. Stay on the first slice: Invite -> Today -> Session Prep -> Workout -> Recap.
 
-## Stack (candidates, not yet installed)
-- Expo SDK 58 (React Native), exact versions pinned with a committed lockfile.
+## Stack
+- Expo SDK 58 (expo 58.1.3, React Native 0.88.2), exact versions pinned in `package.json` with a committed `package-lock.json`. Installed.
 - Node 22 (`.nvmrc`).
-- Firebase Auth / Firestore / Functions / Storage via the Local Emulator Suite.
+- Firebase Auth / Firestore / Functions / Storage via the Local Emulator Suite. Not yet installed.
 
 ## Evidence levels
 - VERIFIED: checked by a command or tool in this session; output recorded.
