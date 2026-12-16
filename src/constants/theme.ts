@@ -1,26 +1,33 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
-import '@/global.css';
-
 import { Platform } from 'react-native';
 
+/**
+ * KaaLignment tokens: ink emerald, restrained warm brass, off-white for long reads.
+ * Contrast of every text/background pair used in the app is asserted in tests/theme.test.ts.
+ */
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#10201C',
+    background: '#F6F3EA',
+    backgroundElement: '#E9E5D8',
+    backgroundSelected: '#DCD6C4',
+    textSecondary: '#4A5A54',
+    accent: '#1F4D42',
+    onAccent: '#F6F3EA',
+    brass: '#6E5119',
+    danger: '#9B2C1F',
+    border: '#737B72',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#F4F1E8',
+    background: '#0E1A17',
+    backgroundElement: '#16302A',
+    backgroundSelected: '#1F4239',
+    textSecondary: '#B9C4BC',
+    accent: '#C9A45C',
+    onAccent: '#1A1408',
+    brass: '#C9A45C',
+    danger: '#F2A199',
+    border: '#6F8A80',
   },
 } as const;
 
