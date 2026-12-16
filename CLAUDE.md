@@ -14,6 +14,14 @@ Product owner: Awai Veera. This is a NEW, standalone app. It is unrelated to the
 9. Firebase work runs against the emulator with project ID `demo-kaalignment` until real project IDs and IAM are resolved.
 10. Stay on the first slice: Invite -> Today -> Session Prep -> Workout -> Recap.
 
+## Where things are
+- Routes: `src/app/` (screen IDs from the master prompt are noted at the top of each file).
+- Logic with no React in it: `src/features/` (content fixtures, invite, session machine, sync, storage).
+- Shared UI: `src/ui/`, tokens in `src/constants/theme.ts`.
+- Tests: `tests/` (`npm test`); browser walkthrough in `tests/e2e/` (manual).
+- Decisions that differ from the master prompt: `docs/DECISIONS.md`.
+- Before calling work done: `npm run typecheck && npm run lint && npm test`.
+
 ## Stack
 - Expo SDK 58 (expo 58.1.3, React Native 0.88.2), exact versions pinned in `package.json` with a committed `package-lock.json`. Installed.
 - Node 22 (`.nvmrc`).

@@ -19,3 +19,29 @@
 | 15 | Typecheck, lint and a web export pass on the unmodified template | VERIFIED | `npm run typecheck`, `npm run lint`, `expo export --platform web` | 2026-12-16 |
 | 16 | `expo-doctor`: 18 of 20 checks pass; the 2 failures are checks that need Expo's online API, which this container cannot reach | NOT RUN (2 checks) | `npx expo-doctor` | 2026-12-16 |
 | 17 | App runs on iOS simulator, Android emulator or a physical device | NOT RUN | No Mac or device attached to this session | 2026-12-16 |
+
+## First slice (Invite → Today → Session Prep → Workout → Recap), 2026-12-16
+
+Status labels below are the master prompt's. Everything here ran in a Linux cloud container.
+
+| Screen / case | What was shown | Status | Evidence |
+|---|---|---|---|
+| E02 invite: valid, invalid, expired, already used | Correct message for each; valid code opens Today | fixture-tested (unit + web) | `tests/redeem.test.ts`, web walkthrough |
+| D01 Today: next session and why, in-progress, finished-unsaved, sync pending, no plan | States render and lead to the right screen | fixture-tested (web) | web walkthrough; "no plan" state not exercised |
+| D02 check-in: save, skip, prefer not to say | Optional; stored on device only | fixture-tested (web) | web walkthrough |
+| T03 prep: space, equipment, alternatives, unknown session | Renders; unknown id handled | fixture-tested (web) | web walkthrough |
+| T04 player: log set, pause/resume, swap, stop with confirm, timer | Works; timer frozen while paused | fixture-tested (unit + web) | `tests/machine.test.ts`, web walkthrough |
+| T05 recap: complete, partial, save, retry | Honest save state; no duplicate on retry | fixture-tested (unit + web) | `tests/sync.test.ts`, web walkthrough |
+| QA/P04 double tap on log set | One set recorded | fixture-tested (unit + web) | `tests/machine.test.ts` |
+| QA/P05 kill app mid-workout | State and timer restored after a browser reload | fixture-tested (web reload only) | web walkthrough; **not** a phone app kill |
+| QA/P02 start cached plan offline | Simulated-offline flag only; real network loss not tested | blocked/unverified | — |
+| N020 offline retry saves once | One remote write after failures and a duplicate delivery | fixture-tested (unit, simulated remote) | `tests/sync.test.ts` |
+| Member isolation on one device | Sign-out removes stored data; a second member starts fresh | fixture-tested (web) | web walkthrough |
+| Colour contrast | All text pairs ≥ 4.5:1, border ≥ 3:1, light and dark | fixture-tested (computed) | `tests/theme.test.ts` |
+| Unit tests | 51 passed, 0 failed | fixture-tested | `npm test` |
+| Web walkthrough | 46 of 46 checks passed in headless Chromium, 390×844 | fixture-tested (web) | `tests/e2e/`, screenshots in `docs/evidence/first-slice/` |
+| CI workflow | Written; has not run yet at the time of this entry | blocked/unverified | `.github/workflows/ci.yml` |
+| iOS and Android builds, simulators, physical phones | — | blocked/unverified | No Mac or device in this session |
+| VoiceOver, TalkBack, Dynamic Type, Reduce Motion (QA/P03, P06, P07) | Roles, labels and live regions are set in code; none tested with a screen reader | blocked/unverified | — |
+| Touch latency and cold start targets (QA/P08, P09) | Not measured | blocked/unverified | — |
+| Firebase rules, emulator, two-user isolation on a server (N009, QA/G01) | Not started | blocked/unverified | — |
