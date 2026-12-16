@@ -1,0 +1,17 @@
+# Evidence table
+
+| # | Claim | Level | Evidence | Date |
+|---|-------|-------|----------|------|
+| 1 | Session runs in a Linux x86_64 cloud container (Ubuntu 24.04), not on the Mac | VERIFIED | `uname -m`, `/etc/os-release` | 2026-12-16 |
+| 2 | Git 2.43.0, gh 2.89.0, Node 22.23.5, npm 10.9.9, Claude Code 2.1.348 present in container | VERIFIED | `--version` output | 2026-12-16 |
+| 3 | adb and firebase CLI are not installed in container | VERIFIED | `command -v` | 2026-12-16 |
+| 4 | Signed-in GitHub login is `AwaiVeera` | VERIFIED | `gh api user --jq .login` | 2026-12-16 |
+| 5 | A separate, existing NavaFit site repository is out of scope and was left untouched (read only, nothing pushed) | VERIFIED | read-only clone | 2026-12-16 |
+| 6 | npm `latest` tag for `expo` is 58.1.3; `next` is 59.0.2 | VERIFIED | `npm view expo dist-tags` | 2026-12-16 |
+| 7 | firebase-tools current npm version is 15.40.0 | VERIFIED | `npm view firebase-tools version` | 2026-12-16 |
+| 8 | Firebase tooling: no signed-in user, no active project, no firebase.json detected at session start | VERIFIED | Firebase plugin environment read | 2026-12-16 |
+| 9 | Mac preflight (architecture, macOS, Xcode, simulators, Java, adb) | NOT RUN | Mac folders are listed but not offered to cloud sessions | 2026-12-16 |
+| 10 | Real Firebase project IDs, billing plan and IAM | NOT RUN | Not signed in to Firebase; none requested | 2026-12-16 |
+| 11 | Tool choices are "the most advanced / trending for November 2026" | ASSUMED | Only item 6 supports this, and only for Expo's stable channel | 2026-12-16 |
+| 12 | This repository (`kaalignment`) is public; default branch is `NavaFit` | VERIFIED | `gh api repos/AwaiVeera/kaalignment` | 2026-12-16 |
+| 13 | Emulator config in `firebase.json` | NOT RUN | Firebase CLI not installed; config untested | 2026-12-16 |

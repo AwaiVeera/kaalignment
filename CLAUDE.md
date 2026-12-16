@@ -1,0 +1,26 @@
+# KaaLignment : (Ai Coaching By VM23G) — working rules
+
+Product owner: Awai Veera. This is a NEW, standalone app. It is unrelated to the NavaFit Alignment website and the NavaFit stopwatch.
+
+## Hard rules
+1. New app only. Never touch the NavaFit Alignment site or the NavaFit stopwatch: no reuse, edits, pushes, unpublishing or deletion.
+2. Backend is Firebase. No Supabase, SQL migrations, RLS or Supabase MCP.
+3. No spending, paid cloud activation, outreach, production writes, deletions or public releases without Awai's explicit approval.
+4. No dependency or tool install without review: show name, exact version, and why, first.
+5. No real member health data, credentials or secret-bearing dumps in any AI tool or in this repo. Synthetic data only.
+6. Never use a permission-bypass mode.
+7. Label every claim with its evidence level (see docs/EVIDENCE.md). Never say verified, latest, safe or live without support.
+8. Verify the signed-in GitHub login before any remote write. This repository is public: nothing private, internal or secret is ever committed.
+9. Firebase work runs against the emulator with project ID `demo-kaalignment` until real project IDs and IAM are resolved.
+10. Stay on the first slice: Invite -> Today -> Session Prep -> Workout -> Recap.
+
+## Stack (candidates, not yet installed)
+- Expo SDK 58 (React Native), exact versions pinned with a committed lockfile.
+- Node 22 (`.nvmrc`).
+- Firebase Auth / Firestore / Functions / Storage via the Local Emulator Suite.
+
+## Evidence levels
+- VERIFIED: checked by a command or tool in this session; output recorded.
+- REPORTED: stated by Awai or the master prompt; not independently checked.
+- ASSUMED: working assumption; must be confirmed before it is relied on.
+- NOT RUN: check could not run; reason recorded.
