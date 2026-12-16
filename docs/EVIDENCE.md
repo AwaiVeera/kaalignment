@@ -40,7 +40,7 @@ Status labels below are the master prompt's. Everything here ran in a Linux clou
 | Colour contrast | All text pairs ≥ 4.5:1, border ≥ 3:1, light and dark | fixture-tested (computed) | `tests/theme.test.ts` |
 | Unit tests | 51 passed, 0 failed | fixture-tested | `npm test` |
 | Web walkthrough | 46 of 46 checks passed in headless Chromium, 390×844 | fixture-tested (web) | `tests/e2e/`, screenshots in `docs/evidence/first-slice/` |
-| CI workflow | Written; has not run yet at the time of this entry | blocked/unverified | `.github/workflows/ci.yml` |
+| CI workflow | First run on commit `eeeac3e` succeeded (locked install, typecheck, lint, 51 tests) | fixture-tested | GitHub Actions run 49801423294 |
 | iOS and Android builds, simulators, physical phones | — | blocked/unverified | No Mac or device in this session |
 | VoiceOver, TalkBack, Dynamic Type, Reduce Motion (QA/P03, P06, P07) | Roles, labels and live regions are set in code; none tested with a screen reader | blocked/unverified | — |
 | Touch latency and cold start targets (QA/P08, P09) | Not measured | blocked/unverified | — |
